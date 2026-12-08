@@ -116,6 +116,116 @@ def render_message(message):
                     st.code(file, language=None)
 
 
+# Workspace File Explorer
+
+def render_workspace_explorer():
+
+    st.subheader("📁 Workspace Files")
+
+    work_dir = get_work_dir().resolve()
+
+    if not work_dir.exists():
+        st.info("Workspace is empty.")
+        return
+
+    try:
+
+        files = sorted(
+            file for file in work_dir.rglob("*")
+            if file.is_file()
+            and not file.is_symlink()
+            and file.resolve().is_relative_to(work_dir)
+            and not any(
+                part.startswith(".")
+                or part == "__pycache__"
+                for part in file.relative_to(work_dir).parts
+            )
+        )
+
+        if not files:
+            st.info("No files generated yet.")
+            return
+
+        file_names = [
+            file.relative_to(work_dir).as_posix()
+            for file in files
+        ]
+
+        st.caption(f"{len(file_names)} files available")
+
+        selected_file = st.selectbox(
+            "Select a file",
+            options=file_names,
+            key="workspace_file_selector"
+        )
+
+        file_path = (work_dir / selected_file).resolve()
+
+        if not file_path.is_relative_to(work_dir):
+            st.error("Invalid file path.")
+            return
+
+        if not file_path.is_file():
+            st.warning("File no longer exists.")
+            return
+
+        if file_path.stat().st_size > 5 * 1024 * 1024:
+            st.warning("File exceeds the 5 MB size limit.")
+            return
+
+        file_data = file_path.read_bytes()
+
+        st.download_button(
+            label="⬇️ Download File",
+            data=file_data,
+            file_name=file_path.name,
+            mime="application/octet-stream",
+            use_container_width=True
+        )
+
+        with st.expander("View File Content"):
+
+            try:
+
+                content = file_data.decode("utf-8")
+
+                languages = {
+                    ".py": "python",
+                    ".js": "javascript",
+                    ".ts": "typescript",
+                    ".html": "html",
+                    ".css": "css",
+                    ".json": "json",
+                    ".java": "java",
+                    ".cpp": "cpp",
+                    ".c": "c",
+                    ".sql": "sql",
+                    ".sh": "bash",
+                    ".md": "markdown",
+                    ".yaml": "yaml",
+                    ".yml": "yaml",
+                    ".xml": "xml",
+                    ".toml": "toml"
+                }
+
+                language = languages.get(
+                    file_path.suffix.lower(),
+                    "text"
+                )
+
+                st.code(content, language=language)
+
+            except UnicodeDecodeError:
+
+                st.info(
+                    "Preview unavailable for binary files."
+                )
+
+    except (OSError, RuntimeError):
+
+        st.error("Unable to access workspace files.")
+
+
 def render_approval():
 
     pending = st.session_state.pending_interrupt
@@ -272,6 +382,12 @@ with st.sidebar:
     st.caption("Conversation memory")
 
     st.success("Active")
+
+    st.divider()
+
+    # Render Workspace File Explorer
+
+    render_workspace_explorer()
 
     st.divider()
 
