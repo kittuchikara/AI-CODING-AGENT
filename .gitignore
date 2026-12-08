@@ -1,0 +1,24 @@
+# Environment variables
+.env
+.env.*
+
+!.env.example
+
+# Virtual environments
+venv/
+venv3/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Agent-generated files
+workspace/
+
+# Logs
+*.log
+.agent_jobs/
+
+# Streamlit secrets
+.streamlit/secrets.toml
