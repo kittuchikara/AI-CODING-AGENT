@@ -31,6 +31,39 @@ The agent follows a two-stage execution approach:
 1. **Execution Agent:** Processes user requests, invokes tools, handles human approval, and performs coding tasks.
 2. **Summary Model:** Generates structured output based on the completed execution and tool results.
 
+### Execution Flow
+
+```text
+User Request (CLI / Streamlit)
+            |
+            v
+      Agent Runtime
+            |
+            v
+    LangChain Coding Agent
+            |
+            v
+        Middleware
+            |
+            v
+   Human Approval (if required)
+            |
+            v
+      Tool Execution
+            |
+            v
+       Tool Results
+            |
+            v
+   Agent (continue or finish)
+            |
+            v
+      Summary Model
+            |
+            v
+     Structured Response
+```
+
 ## Available Tools
 
 | Tool | Description |
